@@ -182,7 +182,7 @@ function motion24(dt){
  function on(o,n,f){o.addEventListener(n,f);clean.push(()=>o.removeEventListener(n,f))}
  canvas.style.touchAction='none';
 
- let targetY=0,y48=0,mouseFire=false,tapShot=false,launch48=false;
+ let queuedFire=false,targetY=0,y48=0,mouseFire=false,tapShot=false,launch48=false;
  const cursor=new T.Vector2(),ray=new T.Raycaster();
  function steer(e){
   let b=canvas.getBoundingClientRect(),a=(e.clientX-b.left)/b.width-.5,h=(e.clientY-b.top)/b.height;
@@ -206,7 +206,7 @@ function motion24(dt){
   if(e.pointerType==='mouse')mouseFire=false;
   if(held===e.pointerId)held=null
  });
- function stop48(){held=null;keys={};trigger=null;mouseFire=tapShot=launch48=false}
+ function stop48(){queuedFire=false;held=null;keys={};trigger=null;mouseFire=tapShot=launch48=false}
  on(window,'keydown',e=>{if(paused||crash>=0)return;
   if(['Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft','KeyR'].includes(e.code))e.preventDefault();
   keys[e.code]=1;if(e.code==='KeyR'&&!e.repeat)launch48=true
@@ -316,9 +316,19 @@ function salvo44(){
  const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(motes,3)),new T.PointsMaterial({color:'#ffdb9c',map:bloom,transparent:true,depthWrite:false,size:.25,blending:T.AdditiveBlending}));S.add(dust);
  glow(bolt,0,0,.45,1.9,1.9,'#ff4220');
  const fire=document.getElementById('fireIH'),meter=document.getElementById('meterIH');
- on(fire,'pointerdown',e=>{if(!paused){trigger=e.pointerId;fire.setPointerCapture(trigger)}});
+ fire.hidden=false;
+ fire.parentElement.classList.add('axonControls');
+ fire.setAttribute('aria-label','Огонь');
+ const hint=document.getElementById('tip20');
+ if(cb.combat===false)hint.textContent='Мирный перелёт · огонь по курсу';
+ else if(matchMedia('(pointer:coarse)').matches)hint.textContent='Ведите пальцем · удерживайте «Огонь»';
+ on(fire,'pointerdown',e=>{
+   if(paused||crash>=0||e.button!==0)return;
+   e.preventDefault();trigger=e.pointerId;queuedFire=true;fire.setPointerCapture(trigger)
+ });
+ on(fire,'pointercancel',e=>{if(trigger===e.pointerId)queuedFire=false});
  for(const kind of ['lostpointercapture','pointerup','pointercancel'])on(fire,kind,e=>{if(trigger===e.pointerId)trigger=null});
- on(window,'blur',()=>trigger=null);
+ on(window,'blur',stop48);
 
  const alarm=document.getElementById('alarm48'),warn=document.getElementById('warn48'),btnRocket=document.getElementById('rocket48');
  on(btnRocket,'click',()=>{if(!paused&&crash<0)launch48=true});
@@ -472,7 +482,7 @@ function salvo44(){
   let points=dust.geometry.attributes.position;
   for(let j=2;j<motes.length;j+=3){points.array[j]+=dt*(k===1?15:31);if(points.array[j]>8)points.array[j]-=69}points.needsUpdate=true;
   jets.forEach((o,i)=>{o.material.opacity=.88+.12*Math.sin(t*34+i);o.scale.y=1.44+.16*Math.sin(21*t+i)});
-  const shooting=!paused&&(trigger!==null||keys.Space||mouseFire||tapShot);
+  const shooting=!paused&&(queuedFire||trigger!==null||keys.Space||mouseFire||tapShot);
   if(!paused){
    cool-=dt;flash-=dt;pulse-=dt;shatter-=dt;
    if(shellHp>0){
@@ -492,11 +502,6 @@ function salvo44(){
     }
     hunter.rotation.z=.24*Math.sin(u*2.7);
     
-    if(shellHp>0&&shooting&&cool<=0&&u>.28){aim48(mouseFire||tapShot,k);tapShot=false;
-     cool=.38-.034*gun58+.06*Math.min(2,dmg58);born44=t;confirmed44=false;
-     ship.updateMatrixWorld(true);
-     pulses44.forEach((o,i)=>o.source.set(0,0,-.94).applyMatrix4(guns44[i].matrixWorld));
-    }
     if(!confirmed44&&t-born44>=.256){
      confirmed44=true;
      if(!miss48)hit48(1);
@@ -508,6 +513,14 @@ function salvo44(){
      startZ51=hunter.position.z;launchAt=t;lockX=x*range;lockY=hunter.position.y;lockStart=hunter.position.x;aimY=y48;nextBurst=u+[2.45,1.89,2.1][k];
     }
    }
+    if(shooting&&cool<=0&&(!shellHp||u>.28)){
+     if(shellHp>0)aim48(mouseFire||tapShot,k);
+     else{miss48=true;prop48=null;dest44.copy(ship.position);dest44.z-=38;dest44.y+=2}
+     queuedFire=false;tapShot=false;
+     cool=.38-.034*gun58+.06*Math.min(2,dmg58);born44=t;confirmed44=!shellHp;
+     ship.updateMatrixWorld(true);
+     pulses44.forEach((o,i)=>o.source.set(0,0,-.94).applyMatrix4(guns44[i].matrixWorld));
+    }
   }
   launch48=false;
   if(!shellHp){rocket.visible=false;tapShot=false}

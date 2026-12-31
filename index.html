@@ -746,6 +746,15 @@ THE SOFTWARE.
 #space20 #stationNote{padding:10px 12px;background:#112337c9;border:1px solid #86c6cb30;border-radius:15px}
 #stationNote div{font-size:14px;margin-top:3px;color:#d4e4ec}
 #space20 .orb60 header button{max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+</style><style>
+#space20 #ship20+.flightHud{padding: max(6px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(14px,calc(env(safe-area-inset-bottom) + 8px)) max(9px,env(safe-area-inset-left));overflow:hidden}
+#space20 .flightHud>div:last-child{position:absolute;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right))}
+#space20 #ship20+.flightHud .axonControls{display:grid;grid-template-columns:30% 28% 1fr;gap:6px}
+#space20 .axonControls button{min-width:0;padding:4px 1px;min-height:52px;font-size:clamp(11px,3.1vw,14px);touch-action:none;user-select:none}
+#space20 #ship20+.flightHud #fireIH{grid-column:3;min-height:64px;font:bold 18px system-ui;color:#052526;background:#79f4d7;border:2px solid #cafff3;box-shadow:0 0 16px #6bffdf42}
+#space20 #ship20+.flightHud #fireIH.ihActive{background:#fff;box-shadow:0 0 20px #6bffdfb0}
+#space20 #tip20{margin:5px 0;font-size:12px}
+@media(max-height:420px){#space20 #tip20{display:none}#space20 #ship20+.flightHud #fireIH{min-height:52px}}
 </style></head><body class="orbit20"><section id="space20"></section><main id="mobileGame07" class="mobile-game" aria-label="NOCICEPTOR — мобильная игра">
   <header class="game-header">
     <div class="game-name"><strong>NOCICEPTOR</strong><span id="missionLabel">Миссия 01</span></div>
@@ -916,4 +925,4 @@ THE SOFTWARE.
   </section>
 </main><dialog id="aidDialog" aria-labelledby="aidTitle"><h2 id="aidTitle">Поддержка</h2><p id="aidHint"></p><div id="aidSlot"></div><button id="back13" class="secondary">Назад в бой</button></dialog><dialog id="kit12"><h2>Модули и снаряжение</h2><p style="font-size:13px;line-height:1.45">За 2, 5 и 8 побед открываются режимы огня. Коснитесь названия для смены. Ракеты наводятся на цели. Удар поражает ближайших врагов и гасит снаряды. Красная полоса предупреждает о луче — уходите вбок.</p><div id="slots12"></div><button type="button" id="sound13">Звук</button><button type="button" class="primary" id="done12">Продолжить бой</button></dialog>
 
-<script defer src="three.js"></script><script defer src="axon.js"></script><script defer src="medicine.js"></script></body></html>
+<script defer src="three.js"></script><script defer src="axon.js?fire=601"></script><script defer src="medicine.js"></script></body></html>
